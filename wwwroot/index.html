@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intransitive Duel | Provably Fair Arcade Card Battle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="arena-backdrop" aria-hidden="true"></div>
+    <div class="arena-shell container-xxl px-3 py-2">
+        <header class="arena-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="brand-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" width="26" height="26" fill="none">
+                        <path d="M9 31L27 13M23 9L31 17M31 31L13 13M17 9L9 17" stroke="#1e1b4b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="20" cy="20" r="4.5" fill="#fef08a" stroke="#1e1b4b" stroke-width="2.2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title mb-0">Intransitive Duel</h1>
+                    <div id="modeBadge" class="mode-pill">3 Moves &bull; Each defeats 1, loses to 1</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button id="openSettingsButton" type="button" class="btn-arcade btn-arcade-violet btn-arcade-sm">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.16.06.34.09.51.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Settings &amp; Rules</span>
+                </button>
+                <button id="openAssistantButton" type="button" class="btn-arcade btn-arcade-cyan btn-arcade-sm">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2z"/>
+                        <circle cx="19" cy="19" r="2"/>
+                    </svg>
+                    <span>AI Strategy Guide</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="globalAlert" class="arena-alert d-none mb-2" role="alert"></div>
+
+        <main class="row g-3 align-items-stretch">
+            <section class="col-lg-7 col-xl-8 d-flex flex-column gap-2">
+                <section class="glass-panel battle-stage">
+                    <div class="stage-spotlight" aria-hidden="true"></div>
+                    <div class="battle-arena">
+                        <div class="fighter-column">
+                            <div class="fighter-tag fighter-tag-you">YOU</div>
+                            <div id="playerCard" class="battle-card battle-card-player">
+                                <div class="card-shine" aria-hidden="true"></div>
+                                <div id="playerCardArt" class="card-art"></div>
+                                <div id="playerStageValue" class="card-title">Choose Move</div>
+                            </div>
+                        </div>
+
+                        <div class="versus-column">
+                            <div id="versusBadge" class="versus-emblem" aria-hidden="true">
+                                <svg class="vs-bolt" viewBox="0 0 36 36" width="54" height="54" fill="none">
+                                    <path d="M21 2L9 19h8l-2 15 12-17h-8l2-15z" fill="url(#boltGrad)" stroke="#fef9c3" stroke-width="1.2" stroke-linejoin="round"/>
+                                    <defs>
+                                        <linearGradient id="boltGrad" x1="10" y1="2" x2="26" y2="34" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#fde047"/>
+                                            <stop offset="1" stop-color="#f97316"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <span class="vs-text">VS</span>
+                            </div>
+                        </div>
+
+                        <div class="fighter-column">
+                            <div class="fighter-tag fighter-tag-cpu">CPU</div>
+                            <div id="computerCard" class="battle-card-flip-wrap">
+                                <div id="computerCardFlipper" class="card-flipper">
+                                    <div class="battle-card card-face card-face-back">
+                                        <div class="card-shimmer" aria-hidden="true"></div>
+                                        <div class="mystery-lock">
+                                            <svg viewBox="0 0 48 48" width="54" height="54" fill="none" aria-hidden="true">
+                                                <path d="M15 22v-5a9 9 0 0 1 18 0v5" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                                                <rect x="9" y="21" width="30" height="22" rx="6" fill="url(#lockGold)" stroke="#fef08a" stroke-width="2"/>
+                                                <circle cx="24" cy="31" r="3.4" fill="#312e81"/>
+                                                <path d="M24 33v4.5" stroke="#312e81" stroke-width="2.6" stroke-linecap="round"/>
+                                                <defs>
+                                                    <linearGradient id="lockGold" x1="9" y1="21" x2="39" y2="43" gradientUnits="userSpaceOnUse">
+                                                        <stop stop-color="#fde047"/>
+                                                        <stop offset="1" stop-color="#f59e0b"/>
+                                                    </linearGradient>
+                                                </defs>
+                                            </svg>
+                                        </div>
+                                        <div id="computerLockedLabel" class="card-title card-title-gold">LOCKED</div>
+                                        <div class="card-sub-pill">Sealed by HMAC</div>
+                                    </div>
+                                    <div id="computerCardFront" class="battle-card card-face card-face-front">
+                                        <div class="card-shine" aria-hidden="true"></div>
+                                        <div id="computerCardArt" class="card-art"></div>
+                                        <div id="computerStageValue" class="card-title">CPU Move</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="outcomeBanner" class="outcome-banner outcome-idle">
+                        <div id="outcomeTitle" class="outcome-title">Pick a card below to clash!</div>
+                        <div id="outcomeDetail" class="outcome-detail">The CPU move is cryptographically sealed until you choose.</div>
+                    </div>
+                </section>
+
+                <section class="glass-panel deck-panel">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <h2 class="section-label mb-0">Select Your Move</h2>
+                        <span id="deckHintText" class="section-hint">Hover to preview matchups on the Battle Wheel</span>
+                    </div>
+                    <div id="moveDeck" class="move-deck"></div>
+                </section>
+
+                <section class="glass-panel fairness-seal">
+                    <div class="seal-top-row">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span id="commitStatusBadge" class="status-pill status-locked">
+                                <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" class="me-1" aria-hidden="true">
+                                    <path d="M8 1a4 4 0 0 0-4 4v2H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1V5a4 4 0 0 0-4-4zm2 6H6V5a2 2 0 1 1 4 0v2z"/>
+                                </svg>
+                                <span id="commitStatusLabel">FAIR PLAY LOCKED</span>
+                            </span>
+                            <span id="roundIdentifierText" class="round-chip font-mono">Round: initializing...</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button id="copyHmacButton" type="button" class="btn-arcade btn-arcade-slate btn-arcade-xs">Copy HMAC</button>
+                            <button id="newRoundButton" type="button" class="btn-arcade btn-arcade-gold btn-arcade-xs">New Seal</button>
+                        </div>
+                    </div>
+                    <div class="seal-hmac-row">
+                        <span class="seal-tag">HMAC-SHA256</span>
+                        <code id="hmacDisplay" class="hmac-digest font-mono">Generating cryptographic commitment...</code>
+                    </div>
+                </section>
+
+                <section id="proofPanel" class="glass-panel proof-panel d-none">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="section-label section-label-gold mb-0">Fairness Proof &amp; Tamper Lab</h2>
+                            <span id="verifyBadge" class="status-pill status-idle">READY TO VERIFY</span>
+                        </div>
+                        <span class="proof-ext-note">External check: UTF-8 Text HMAC-SHA256 (CyberChef / FreeFormatter)</span>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label for="verifyKeyInput" class="proof-label">Revealed Secret Key (UTF-8 Hex)</label>
+                            <div class="input-group input-group-sm">
+                                <input id="verifyKeyInput" type="text" class="form-control proof-input font-mono">
+                                <button id="copyKeyButton" type="button" class="btn-arcade btn-arcade-slate btn-arcade-xs rounded-start-0">Copy</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="verifyMessageInput" class="proof-label">Canonical Message</label>
+                            <div class="input-group input-group-sm">
+                                <input id="verifyMessageInput" type="text" class="form-control proof-input font-mono">
+                                <button id="copyMessageButton" type="button" class="btn-arcade btn-arcade-slate btn-arcade-xs rounded-start-0">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="proof-action-bar">
+                        <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                            <button id="verifyProofButton" type="button" class="btn-arcade btn-arcade-emerald btn-arcade-xs">Verify HMAC</button>
+                            <button id="tamperProofButton" type="button" class="btn-arcade btn-arcade-amber btn-arcade-xs">Test Tamper (+1 char)</button>
+                            <button id="resetProofButton" type="button" class="btn-arcade btn-arcade-violet btn-arcade-xs">Reset</button>
+                        </div>
+                        <div id="recomputedDigestLine" class="recomputed-readout font-mono"></div>
+                    </div>
+                </section>
+            </section>
+
+            <aside class="col-lg-5 col-xl-4 d-flex">
+                <section class="glass-panel wheel-panel w-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <h2 class="section-label mb-0">Battle Wheel</h2>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="legend-chip legend-chip-win">Beats</span>
+                            <span class="legend-chip legend-chip-lose">Loses to</span>
+                        </div>
+                    </div>
+                    <div class="wheel-wrap flex-grow-1 d-flex align-items-center justify-content-center">
+                        <svg id="cyclicRingSvg" viewBox="0 0 420 420" class="battle-wheel-svg" role="img" aria-label="Interactive Battle Wheel"></svg>
+                    </div>
+                    <div id="ringBreakdown" class="wheel-breakdown mt-2"></div>
+                </section>
+            </aside>
+        </main>
+    </div>
+
+    <div id="settingsOverlay" class="drawer-overlay d-none" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="drawer-card drawer-card-settings">
+            <div class="drawer-header">
+                <div>
+                    <h2 id="settingsModalTitle" class="drawer-title mb-0">Game Settings &amp; Move Order</h2>
+                    <div class="drawer-subtitle">Drag handles to reorder. Position directly defines every cyclic matchup.</div>
+                </div>
+                <button id="closeSettingsButton" type="button" class="btn-close-arcade" aria-label="Close">&times;</button>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 my-3">
+                <button id="addOneMoveButton" type="button" class="btn-arcade btn-arcade-cyan btn-arcade-sm">+1 Move</button>
+                <button id="addTwoMovesButton" type="button" class="btn-arcade btn-arcade-emerald btn-arcade-sm">+2 Moves (Keep Odd)</button>
+                <button id="resetClassicButton" type="button" class="btn-arcade btn-arcade-gold btn-arcade-sm ms-auto">Reset Classic 3</button>
+            </div>
+            <div id="settingsValidationMessage" class="settings-status mb-2"></div>
+            <ul id="settingsMoveList" class="settings-move-list list-unstyled mb-3"></ul>
+            <div class="d-flex justify-content-end gap-2">
+                <button id="cancelSettingsButton" type="button" class="btn-arcade btn-arcade-slate btn-arcade-sm">Cancel</button>
+                <button id="applySettingsButton" type="button" class="btn-arcade btn-arcade-emerald btn-arcade-sm px-3">Apply &amp; New Seal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="assistantOverlay" class="drawer-overlay d-none" role="dialog" aria-modal="true" aria-labelledby="assistantModalTitle">
+        <div class="drawer-card drawer-card-assistant">
+            <div class="drawer-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="coach-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 40 40" width="28" height="28" fill="none">
+                            <rect x="7" y="10" width="26" height="21" rx="8" fill="#1e1b4b" stroke="#67e8f9" stroke-width="2.4"/>
+                            <circle cx="15.5" cy="20" r="3" fill="#fde047"/>
+                            <circle cx="24.5" cy="20" r="3" fill="#fde047"/>
+                            <path d="M16 26c1.2 1.2 2.5 1.7 4 1.7s2.8-.5 4-1.7" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M20 4v6" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+                            <circle cx="20" cy="4" r="2.5" fill="#fb7185"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 id="assistantModalTitle" class="drawer-title mb-0">AI Strategy Guide</h2>
+                        <div class="drawer-subtitle">Ask about counters, cyclic math, Nash equilibrium, or HMAC fairness proof.</div>
+                    </div>
+                </div>
+                <button id="closeAssistantButton" type="button" class="btn-close-arcade" aria-label="Close">&times;</button>
+            </div>
+            <div id="assistantQuickChips" class="d-flex flex-wrap gap-2 my-3"></div>
+            <div id="assistantMessages" class="assistant-messages mb-3"></div>
+            <form id="assistantForm" class="d-flex gap-2">
+                <input id="assistantInput" type="text" maxlength="400" class="form-control coach-input" placeholder="Ask: What move wins against Osiris?">
+                <button id="assistantSendButton" type="submit" class="btn-arcade btn-arcade-cyan btn-arcade-sm px-3">Ask</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js" crossorigin="anonymous"></script>
+    <script src="game.js"></script>
+</body>
+</html>

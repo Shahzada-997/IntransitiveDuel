@@ -1,0 +1,13 @@
+bin/
+obj/
+publish/
+logs/
+.vs/
+.vscode/
+*.user
+*.suo
+*.log
+appsettings.Production.json
+appsettings.Local.json
+.env
+global.json
