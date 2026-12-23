@@ -1,0 +1,13 @@
+.git
+bin
+obj
+publish
+logs
+global.json
+.env
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+Verify-IntransitiveGame.ps1
+*.zip
+*.pdb
